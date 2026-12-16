@@ -1,0 +1,45 @@
+length_limits = {
+    "matchkey": 30,
+    "matchkey_unitneutral": 30,
+    "INPUT_ADD_NUM": 20,
+    "INPUT_DIRPREFIX": 10,
+    "INPUT_STREET": 56,
+    "INPUT_SFX_2": 36,
+    "INPUT_UNIT_NUM": 16,
+    "INPUT_CITY": 40,
+    "ISUB_PFX_CDE": 8,
+    "ISUB_CDE": 8,
+    "ACCT_TYP_CDE": 6,
+    "ECOA_CDE": 6
+}
+
+table_id = p.table("matchkeys_candidate")
+
+checks = ",\n".join(
+    f"""STRUCT(
+        '{column}' AS column_name,
+        {limit} AS max_allowed,
+        MAX(LENGTH({column})) AS max_observed,
+        COUNTIF(LENGTH({column}) > {limit})
+            AS affected_records
+    )"""
+    for column, limit in length_limits.items()
+)
+
+query = f"""
+WITH validation AS (
+    SELECT [
+        {checks}
+    ] AS results
+    FROM `{table_id}`
+)
+
+SELECT result.*
+FROM validation,
+UNNEST(results) AS result
+WHERE affected_records > 0
+ORDER BY affected_records DESC
+"""
+
+for row in p.run(query):
+    print(dict(row.items()))
