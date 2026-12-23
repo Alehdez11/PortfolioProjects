@@ -1,0 +1,104 @@
+
+WITH metadata AS (
+
+    -- Dataset: COMMON
+    SELECT
+        table_catalog,
+        table_schema,
+        table_name,
+        column_name,
+        ordinal_position,
+        data_type,
+        is_nullable,
+        is_partitioning_column,
+        clustering_ordinal_position
+    FROM
+        `onetruust2prd-ns1-4857-320.common.INFORMATION_SCHEMA.COLUMNS`
+    WHERE
+        table_name IN (
+            'inquiry_subcode',
+            'ref_reporting_subscriber'
+        )
+
+    UNION ALL
+
+    -- Dataset: G2
+    SELECT
+        table_catalog,
+        table_schema,
+        table_name,
+        column_name,
+        ordinal_position,
+        data_type,
+        is_nullable,
+        is_partitioning_column,
+        clustering_ordinal_position
+    FROM
+        `onetruust2prd-ns1-4857-320.g2.INFORMATION_SCHEMA.COLUMNS`
+    WHERE
+        table_name IN (
+            'credit_inq_1',
+            'credit_inq_2',
+            'credit_inq_3',
+            'credit_inq_4',
+            'account',
+            'acct_acty_restricted'
+        )
+
+    UNION ALL
+
+    -- Dataset: OLTDB
+    SELECT
+        table_catalog,
+        table_schema,
+        table_name,
+        column_name,
+        ordinal_position,
+        data_type,
+        is_nullable,
+        is_partitioning_column,
+        clustering_ordinal_position
+    FROM
+        `onetruust2prd-ns1-4857-320.oltdb.INFORMATION_SCHEMA.COLUMNS`
+    WHERE
+        table_name IN (
+            'oltdb_personal_addr_cleartext',
+            'oltdb_event_input_cleartext'
+        )
+)
+
+SELECT
+    CONCAT(
+        table_catalog, '.',
+        table_schema, '.',
+        table_name
+    ) AS full_table_name,
+    table_schema,
+    table_name,
+    ordinal_position,
+    column_name,
+    data_type,
+    is_nullable,
+    is_partitioning_column,
+    clustering_ordinal_position
+FROM metadata
+ORDER BY
+    table_schema,
+    table_name,
+    ordinal_position;
+------------------------
+
+
+SELECT
+    specific_name,
+    ordinal_position,
+    parameter_mode,
+    parameter_name,
+    data_type,
+    is_result
+FROM
+    `onetruust2prd-ns1-4857-320.common.INFORMATION_SCHEMA.PARAMETERS`
+WHERE
+    specific_name = 'Perm2Party'
+ORDER BY
+    ordinal_position;
